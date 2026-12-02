@@ -70,6 +70,7 @@ or set environment variables instead (needed on Render):
 | `EMAIL_FROM` | Sender address | `Khalsa Akhara <onboarding@resend.dev>` |
 | `SITE_URL` | Public site URL (used for links inside emails) | `https://your-app.onrender.com` |
 | `GOCARDLESS_URL` | Direct-debit link — placeholder for now | `https://manage.gocardless.com` |
+| `GOCARDLESS_ACCESS_TOKEN` | GoCardless API token for the donate page (read/write on billing requests, mandates and payments) | `live_…` |
 | `NOTIFY_EMAIL` | Optional club inbox for new sign-up alerts | `club@example.com` |
 
 ## Hosting temporarily on Render (free)
@@ -116,11 +117,17 @@ holds the admin password hash and email key — back it up too, and never share 
 ## Notes
 
 - Sessions log out when the server restarts (tokens are kept in memory).
-- **Donations**: the donate page shows the club's bank details (fill them in
-  in `donate.html`) and an optional GoCardless button. To switch the button
-  on, create a payment link in the club's GoCardless dashboard (Create
-  payment → one-off → Pay by Bank for GBP, or a Payment Page for recurring
-  direct debits) and paste the link into `js/donate.js`.
+- **Donations**: the donate page collects one-off gifts (Pay by Bank) and
+  monthly gifts (Direct Debit mandate) through the club's GoCardless account.
+  The visitor picks the amount on the page; the server creates a GoCardless
+  billing request via the Billing Requests API and redirects the visitor to
+  GoCardless's hosted authorisation page, then back to `donate.html?status=…`.
+  Requires `GOCARDLESS_ACCESS_TOKEN` (Render env var, or
+  `node server.js --set-gocardless-key <token>` locally) with **read/write**
+  access to billing requests, mandates and payments. `GET /api/donation-status`
+  reports whether the token is configured. GoCardless emails the account
+  holder for every payment; webhook confirmation is not wired up yet. The
+  club's bank details in `donate.html` are still placeholders to be filled in.
 - The Competition Calendar auto-updates: `GET /api/competitions` (public) proxies
   the BWA's C-Mats API and caches the result for 6 hours. If the server or the
   BWA API is unreachable, the page falls back to the last static snapshot in

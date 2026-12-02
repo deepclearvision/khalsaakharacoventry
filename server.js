@@ -73,6 +73,20 @@ if (process.argv[2] === '--set-email-key') {
   process.exit(0);
 }
 
+if (process.argv[2] === '--set-gocardless-key') {
+  const key = process.argv[3];
+  if (!key || key.length < 8) {
+    console.error('Usage: node server.js --set-gocardless-key <access-token>');
+    process.exit(1);
+  }
+  ensureConfig();
+  const cfg = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
+  cfg.gocardless = Object.assign({}, cfg.gocardless, { accessToken: key.trim() });
+  fs.writeFileSync(CONFIG, JSON.stringify(cfg, null, 2));
+  console.log('GoCardless access token saved to config.json (config.json is kept private).');
+  process.exit(0);
+}
+
 ensureConfig();
 const config = JSON.parse(fs.readFileSync(CONFIG, 'utf8'));
 
@@ -83,6 +97,10 @@ const EMAIL_FROM     = process.env.EMAIL_FROM || (config.email && config.email.f
 const SITE_URL       = (process.env.SITE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
 const GOCARDLESS_URL = process.env.GOCARDLESS_URL || 'https://manage.gocardless.com';   // placeholder until the real plan link exists
 const NOTIFY_EMAIL   = process.env.NOTIFY_EMAIL || '';   // optional: the club is told about every new sign-up
+
+/* ─────────────────────── GoCardless donations ─────────────────────── */
+/* Priority: env var → config.json. No token = online donations disabled. */
+const GOCARDLESS_ACCESS_TOKEN = process.env.GOCARDLESS_ACCESS_TOKEN || (config.gocardless && config.gocardless.accessToken) || '';
 
 /* ─────────────────────────── database ────────────────────────────── */
 fs.mkdirSync(path.join(ROOT, 'data'), { recursive: true });
@@ -532,6 +550,70 @@ function fetchCompetitions() {
   });
 }
 
+/* ─────────────────── GoCardless billing-request helper ─────────────── */
+function gcPost(gcPath, data) {
+  return new Promise(function (resolve, reject) {
+    const body = JSON.stringify(data);
+    const req = https.request({
+      hostname: 'api.gocardless.com',
+      path: gcPath,
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer ' + GOCARDLESS_ACCESS_TOKEN,
+        'GoCardless-Version': '2015-07-06',
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(body),
+      },
+    }, function (r) {
+      let out = '';
+      r.on('data', function (c) { out += c; });
+      r.on('end', function () {
+        let parsed = null;
+        try { parsed = JSON.parse(out); } catch (e) { /* not JSON */ }
+        if (r.statusCode >= 200 && r.statusCode < 300) return resolve(parsed);
+        const msg = parsed && parsed.error && parsed.error.message ? parsed.error.message : ('HTTP ' + r.statusCode);
+        reject(new Error(msg));
+      });
+    });
+    req.on('error', reject);
+    req.setTimeout(15000, function () { req.destroy(new Error('GoCardless timeout')); });
+    req.end(body);
+  });
+}
+
+/* Build the GoCardless hosted authorisation URL for a donation.
+   One-off → Pay by Bank (faster_payments); monthly → Bacs mandate. */
+function startDonation(amountPence, frequency) {
+  const request = { billing_requests: { metadata: { type: 'donation', frequency: frequency } } };
+  if (frequency === 'monthly') {
+    request.billing_requests.mandate_request = { scheme: 'bacs' };
+  } else {
+    request.billing_requests.payment_request = {
+      amount: String(amountPence),
+      currency: 'GBP',
+      description: 'Donation — Khalsa Akhara Wrestling Coventry',
+      scheme: 'faster_payments',
+    };
+  }
+  return gcPost('/billing_requests', request)
+    .then(function (br) {
+      const id = br && br.billing_requests && br.billing_requests.id;
+      if (!id) throw new Error('No billing request id returned');
+      return gcPost('/billing_request_flows', {
+        billing_request_flows: {
+          redirect_uri: SITE_URL + '/donate.html?status=return',
+          exit_uri: SITE_URL + '/donate.html?status=cancelled',
+          links: { billing_request: id },
+        },
+      });
+    })
+    .then(function (flow) {
+      const url = flow && flow.billing_request_flows && flow.billing_request_flows.authorisation_url;
+      if (!url) throw new Error('No authorisation_url returned');
+      return url;
+    });
+}
+
 const handlers = {
   /* POST /api/member — public */
   'POST /api/member': function (req, res, body) {
@@ -664,6 +746,32 @@ const handlers = {
       });
   },
 
+  /* GET /api/donation-status — public (is the GoCardless token configured?) */
+  'GET /api/donation-status': function (req, res) {
+    sendJSON(res, 200, { ok: true, configured: !!GOCARDLESS_ACCESS_TOKEN });
+  },
+
+  /* POST /api/donation — public (creates the GoCardless hosted page URL) */
+  'POST /api/donation': function (req, res, body) {
+    if (!GOCARDLESS_ACCESS_TOKEN) {
+      return sendJSON(res, 503, { ok: false, error: 'Online donations are not set up yet — please give by bank transfer below.' });
+    }
+    const amountPence = body && body.amountPence;
+    if (!Number.isInteger(amountPence) || amountPence < 100 || amountPence > 1000000) {
+      return sendJSON(res, 400, { ok: false, error: 'Please enter a donation between £1 and £10,000.' });
+    }
+    const frequency = body && body.frequency;
+    if (frequency !== 'once' && frequency !== 'monthly') {
+      return sendJSON(res, 400, { ok: false, error: 'Please choose one-off or monthly.' });
+    }
+    startDonation(amountPence, frequency)
+      .then(function (url) { sendJSON(res, 200, { ok: true, authorisation_url: url }); })
+      .catch(function (err) {
+        console.error('[donation] GoCardless error:', err.message);
+        sendJSON(res, 502, { ok: false, error: 'Could not start the payment right now — please try again, or give by bank transfer below.' });
+      });
+  },
+
   /* GET /api/dashboard — admin */
   'GET /api/dashboard': function (req, res) {
     const d = new Date();
@@ -744,8 +852,8 @@ function route(req, res) {
       key = method + ' /api/' + m[1] + '/:id' + (pathname.endsWith('/pay') ? '/pay' : '');
     }
 
-    const isPublicWrite = (method === 'POST' && ['/api/member', '/api/prospect', '/api/message', '/api/login'].includes(pathname));
-    const isPublicRead  = (method === 'GET' && ['/api/session', '/api/competitions'].includes(pathname));
+    const isPublicWrite = (method === 'POST' && ['/api/member', '/api/prospect', '/api/message', '/api/login', '/api/donation'].includes(pathname));
+    const isPublicRead  = (method === 'GET' && ['/api/session', '/api/competitions', '/api/donation-status'].includes(pathname));
     const authed = !!sessionFrom(req);
     if (!isPublicWrite && !isPublicRead && !authed) {
       return sendJSON(res, 401, { ok: false, error: 'Not logged in.' });

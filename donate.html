@@ -155,11 +155,32 @@
             <p style="margin-top:14px;"><em>Bank details are being added — the club will share them here shortly.</em></p>
           </div>
           <div class="panel reveal" style="--d:.08s;">
-            <h3>Direct Debit — <span class="accent">GoCardless</span></h3>
-            <p>Set up a one-off or monthly donation through the club&rsquo;s GoCardless account. Secure, simple, and the club handles everything.</p>
-            <a class="btn btn--solid btn--sm" id="gcDonateBtn" href="#" target="_blank" rel="noopener" hidden>Donate with GoCardless <span class="btn__arrow">↗</span></a>
-            <p style="margin-top:14px;" id="gcDonateNote"><em>Online donations are being set up — bank transfer above works in the meantime.</em></p>
+            <h3>One-off or Monthly — <span class="accent">GoCardless</span></h3>
+            <p>Choose your amount below and confirm securely with your bank. A one-off gift is taken instantly; a monthly gift sets up a Direct Debit the club can rely on.</p>
+            <form id="donateForm" novalidate style="display:flex; flex-direction:column; gap:16px; margin-top:16px;">
+              <div class="field">
+                <label for="dAmount">Your donation</label>
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span style="font-family:var(--font-display); font-size:1.5rem; color:var(--orange);">£</span>
+                  <input type="number" id="dAmount" name="amount" min="1" max="10000" step="1" placeholder="10" required>
+                </div>
+              </div>
+              <div class="field">
+                <span style="display:block; font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--muted); margin-bottom:10px;">How often?</span>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; border:1px solid var(--line-strong); border-radius:6px; cursor:pointer; background:rgba(240,144,0,0.06);"><input type="radio" name="frequency" value="once" checked> One-off</label>
+                  <label style="display:flex; align-items:center; gap:8px; padding:10px 16px; border:1px solid var(--line-strong); border-radius:6px; cursor:pointer; background:rgba(240,144,0,0.06);"><input type="radio" name="frequency" value="monthly"> Monthly</label>
+                </div>
+              </div>
+              <button type="submit" class="btn btn--solid btn--sm" id="donateBtn">Donate with GoCardless <span class="btn__arrow">↗</span></button>
+              <div class="form-error" id="donateError" hidden></div>
+            </form>
           </div>
+        </div>
+
+        <div class="panel panel--orange reveal" id="donateResult" hidden style="margin-top:26px;">
+          <h3 id="donateResultTitle">Thank <span class="accent">You</span></h3>
+          <p id="donateResultText"></p>
         </div>
 
         <div class="panel reveal" style="margin-top:26px;">
