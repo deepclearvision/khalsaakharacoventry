@@ -25,10 +25,3 @@ services:
         sync: false             # optional — placeholder until the real plan link exists
       - key: NOTIFY_EMAIL
         sync: false             # optional — club inbox for new sign-up alerts
-
-  # Khalsa Akhara Gym Coventry — the gym website (pure static, no backend)
-  - type: web
-    name: khalsa-akhara-gym
-    runtime: static
-    staticPublishPath: ./gym-site
-    plan: free
