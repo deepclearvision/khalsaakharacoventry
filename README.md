@@ -127,7 +127,7 @@ holds the admin password hash and email key — back it up too, and never share 
   access to billing requests, mandates and payments. `GET /api/donation-status`
   reports whether the token is configured. GoCardless emails the account
   holder for every payment; webhook confirmation is not wired up yet. The
-  club's bank details in `donate.html` are still placeholders to be filled in.
+  club's bank details for the transfer option live in `donate.html`.
 - The Competition Calendar auto-updates: `GET /api/competitions` (public) proxies
   the BWA's C-Mats API and caches the result for 6 hours. If the server or the
   BWA API is unreachable, the page falls back to the last static snapshot in
