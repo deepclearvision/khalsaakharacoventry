@@ -8,7 +8,8 @@ the membership form, automated welcome emails, and the admin dashboard.
 | Piece | What it does |
 |---|---|
 | `index.html`, `css/style.css`, `js/main.js` | The main one-pager (hero slider, about, shop teaser, media, contact) |
-| `join.html`, `js/join.js` | **Membership form** — two-step wizard, posts to the backend |
+| `join.html`, `js/join.js` | **Enquiry form** — two-step wizard, posts to the backend |
+| `donate.html`, `js/donate.js` | Donate page — bank details and a GoCardless button (appears once the payment link is added to `js/donate.js`) |
 | `shop.html` | Club shop — 11 products, orders placed through the official Bludog store |
 | `rules.html` / `history.html` / `benefits.html` / `coaches.html` | About Us pages (shared `css/page.css`) |
 | `timetable.html` | Class Timetable — weekly grid of all sessions (Tots, Juniors, Seniors, Advanced) |
@@ -51,9 +52,9 @@ then visit `http://<this-computer's-IP>:8000` from a phone or tablet.
 
 ## Automated welcome emails (Resend)
 
-When someone completes the membership form, the backend emails them a friendly
-thank-you with the Onboarding Pack link and a GoCardless direct-debit
-placeholder — plus an optional heads-up email to the club. Emails are sent
+When someone sends an enquiry through the form, the backend emails them a
+friendly thank-you with the Onboarding Pack link and a GoCardless
+direct-debit placeholder — plus an optional heads-up email to the club. Emails are sent
 through **Resend** (free tier: resend.com) and are **silently skipped** until a
 key is configured, so the form always works either way.
 
@@ -94,7 +95,7 @@ to wake up.
 
 ## What the dashboard tracks
 
-- **Members** — everyone who completes the membership form (under-16 branch
+- **Members** — everyone who completes the enquiry form (under-16 branch
   keeps the guardian's contact details). Toggle Pending → Active, **Mark
   Paid** when the £30/month arrives, delete with confirmation.
 - **Prospects** — people who asked for more information. Mark them Contacted,
@@ -115,6 +116,11 @@ holds the admin password hash and email key — back it up too, and never share 
 ## Notes
 
 - Sessions log out when the server restarts (tokens are kept in memory).
+- **Donations**: the donate page shows the club's bank details (fill them in
+  in `donate.html`) and an optional GoCardless button. To switch the button
+  on, create a payment link in the club's GoCardless dashboard (Create
+  payment → one-off → Pay by Bank for GBP, or a Payment Page for recurring
+  direct debits) and paste the link into `js/donate.js`.
 - The Competition Calendar auto-updates: `GET /api/competitions` (public) proxies
   the BWA's C-Mats API and caches the result for 6 hours. If the server or the
   BWA API is unreachable, the page falls back to the last static snapshot in

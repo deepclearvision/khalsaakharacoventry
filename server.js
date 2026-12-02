@@ -426,18 +426,18 @@ function welcomeHtml(member) {
   return '<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#1d1d23;line-height:1.6">' +
     '<div style="background:linear-gradient(90deg,#ffa62b,#d95f00);height:8px"></div>' +
     '<div style="padding:28px 30px;border:1px solid #e4ded2;border-top:0">' +
-    '<h1 style="font-size:24px;margin:0 0 6px;text-transform:uppercase;letter-spacing:1px">Welcome to the <span style="color:#d95f00">Akhara</span>! 🥇</h1>' +
+    '<h1 style="font-size:24px;margin:0 0 6px;text-transform:uppercase;letter-spacing:1px">Thanks for Your <span style="color:#d95f00">Enquiry</span>! 🥇</h1>' +
     '<p>Dear <strong>' + escHtml(who) + '</strong>,</p>' +
-    '<p>Thank you for signing ' + (under16 ? '<strong>' + escHtml(wrestler) + '</strong>' : 'yourself') + ' up for <strong>Khalsa Akhara Wrestling Coventry</strong> — Coventry&rsquo;s home of traditional Punjabi wrestling. You are now part of the family, and we can&rsquo;t wait to see you on the mat.</p>' +
+    '<p>Thank you for your enquiry' + (under16 ? ' about <strong>' + escHtml(wrestler) + '</strong>' : '') + ' — <strong>Khalsa Akhara Wrestling Coventry</strong>, Coventry&rsquo;s home of traditional Punjabi wrestling. The club will be in touch shortly with everything you need for the first session, and we can&rsquo;t wait to see you on the mat.</p>' +
     '<h2 style="font-size:16px;margin:22px 0 8px;text-transform:uppercase">What happens next</h2>' +
     '<ol style="margin:0 0 18px;padding-left:20px">' +
     '<li>The club will be in touch shortly with your first session details — what to wear, where to come and what to expect.</li>' +
     '<li>Read the <a href="' + onboarding + '" style="color:#d95f00;font-weight:bold">Member Onboarding Pack</a> to get ready for your first session.</li>' +
-    '<li>Set up your monthly direct debit with GoCardless so your £30 membership runs smoothly from the 1st of each month.</li>' +
+    '<li>When you join, set up your monthly direct debit with GoCardless so your £30 membership runs smoothly from the 1st of each month.</li>' +
     '</ol>' +
     '<p style="margin:22px 0 8px"><a href="' + GOCARDLESS_URL + '" style="display:inline-block;background:linear-gradient(135deg,#ffa62b,#f09000 45%,#d95f00);color:#160b00;font-weight:bold;text-decoration:none;padding:14px 30px;border-radius:3px;text-transform:uppercase;letter-spacing:1px">Set Up Your Direct Debit</a></p>' +
     '<p style="font-size:13px;color:#6b6760">This is a placeholder link — the club will share the official GoCardless page very soon.</p>' +
-    '<p style="margin-top:22px">Any questions — about safety, payments or anything at all? Speak to our welfare officers, <strong>Gurpreet Singh</strong> and <strong>H S Dhaliwal</strong>, or message the club any time.</p>' +
+    '<p style="margin-top:22px">Any questions — about safety, payments or anything at all? Speak to any coach, or message the club any time.</p>' +
     '<p style="margin-top:22px;border-top:1px solid #e4ded2;padding-top:16px;font-size:13px;color:#6b6760">' +
     '<a href="' + site + '" style="color:#d95f00">' + escHtml(SITE_URL) + '</a> • ' +
     '<a href="https://www.facebook.com/khalsaakharagym" style="color:#d95f00">Facebook</a> • ' +
@@ -466,7 +466,7 @@ function sendWelcomeEmail(member) {
   postEmail({
     from: EMAIL_FROM,
     to: [toAddr],
-    subject: 'Welcome to Khalsa Akhara Wrestling Coventry' + (under16 ? ' — ' + member.wrestler_name : '') + ' 🥇',
+    subject: 'Thanks for your enquiry — Khalsa Akhara Wrestling Coventry' + (under16 ? ' — ' + member.wrestler_name : '') + ' 🥇',
     html: welcomeHtml(member),
   });
 
@@ -475,7 +475,7 @@ function sendWelcomeEmail(member) {
     postEmail({
       from: EMAIL_FROM,
       to: [NOTIFY_EMAIL],
-      subject: 'New member sign-up: ' + member.wrestler_name,
+      subject: 'New enquiry: ' + member.wrestler_name,
       html: '<p>New membership form submission:</p>' +
         '<ul>' +
         '<li>Wrestler: <strong>' + escHtml(member.wrestler_name) + '</strong></li>' +
