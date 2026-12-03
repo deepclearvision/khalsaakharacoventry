@@ -833,6 +833,7 @@ ul, ol { list-style: none; }
   .hero-meta { gap: 18px; }
   .marquee { transform: none; }
   .hero-arrows { display: none; }
-  .hero__content { padding-bottom: 150px; }
+  .hero-meta { display: none; }
+  .hero__content { padding: 140px 0 100px; }
   .sound-toggle__label { display: none; }
 }

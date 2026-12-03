@@ -190,7 +190,8 @@
 
     const createPlayer = () => {
       if (player) return;
-      let src = 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID + '?enablejsapi=1&playsinline=1&autoplay=1';
+      // starts muted so the browser always allows autoplay; unmuted as soon as possible
+      let src = 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID + '?enablejsapi=1&playsinline=1&autoplay=1&mute=1';
       if (MUSIC_START_AT > 0) src += '&start=' + MUSIC_START_AT;
       player = document.createElement('iframe');
       player.setAttribute('src', src);
@@ -200,6 +201,12 @@
       document.body.appendChild(player);
     };
 
+    const tryUnmute = () => {
+      if (player && player.contentWindow) {
+        player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: '' }), '*');
+      }
+    };
+
     musicBtn.addEventListener('click', () => {
       if (!player) {
         createPlayer();
@@ -207,7 +214,14 @@
         const cmd = state === 1 ? 'pauseVideo' : 'playVideo';
         player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
       }
+      tryUnmute();
     });
+
+    // Browsers allow muted autoplay everywhere; unmute on the first real
+    // interaction (tap, click, key press) so the anthem becomes audible.
+    ['pointerdown', 'touchstart', 'keydown'].forEach(type =>
+      window.addEventListener(type, tryUnmute, { passive: true })
+    );
 
     window.addEventListener('message', (e) => {
       if (!player || e.source !== player.contentWindow) return;
@@ -221,7 +235,13 @@
     });
 
     if (MUSIC_AUTOPLAY) {
-      window.addEventListener('load', () => { createPlayer(); setUi(); });
+      window.addEventListener('load', () => {
+        createPlayer();
+        setUi();
+        // unmute right away too — on devices that already trust this site
+        // (after a few visits) the anthem will be audible from the start
+        setTimeout(tryUnmute, 1500);
+      });
     }
   }
 
