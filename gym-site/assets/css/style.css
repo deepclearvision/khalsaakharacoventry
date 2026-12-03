@@ -246,6 +246,7 @@ ul, ol { list-style: none; }
   opacity: 1; visibility: visible;
   animation: heroZoom 8s var(--ease-out) forwards;
 }
+.hero-slide--wall { background-position: center 40%; }
 .hero-ui {
   position: absolute; z-index: 6; left: 0; right: 0; bottom: 34px;
   display: flex; align-items: center; justify-content: space-between; gap: 18px;
@@ -837,5 +838,6 @@ ul, ol { list-style: none; }
   .hero-sub { display: none; }
   .hero { align-items: flex-end; }
   .hero__content { padding: 140px 0 84px; }
+  .hero-slide--wall { background-position: 80% 40%; }
   .sound-toggle__label { display: none; }
 }
