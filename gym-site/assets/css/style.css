@@ -832,9 +832,10 @@ ul, ol { list-style: none; }
   .person { flex-direction: column; align-items: flex-start; }
   .hero-meta { gap: 18px; }
   .marquee { transform: none; }
-  .hero-arrows { display: none; }
+  .hero-ui { display: none; }
   .hero-meta { display: none; }
-  .hero { align-items: flex-start; }
-  .hero__content { padding: 118px 0 40px; }
+  .hero-sub { display: none; }
+  .hero { align-items: flex-end; }
+  .hero__content { padding: 140px 0 84px; }
   .sound-toggle__label { display: none; }
 }
