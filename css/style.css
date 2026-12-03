@@ -1596,3 +1596,25 @@ svg { display: block; }
 
 @media (max-width: 1080px) { .classes-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .classes-grid { grid-template-columns: 1fr; } }
+
+/* ═══ Fuel / young wrestlers' diet ═══════════════════════════════════ */
+.fuel-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) 1.4fr;
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+.fuel-media { position: relative; margin: 0; }
+.fuel-media img {
+  width: 100%; height: auto;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 30px 70px rgba(0, 0, 0, 0.45);
+}
+.fuel-media figcaption { font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
+.fuel-list { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+.fuel-list li { display: flex; flex-direction: column; gap: 4px; padding-left: 22px; position: relative; }
+.fuel-list li::before { content: "◆"; position: absolute; left: 0; top: 2px; color: var(--orange); font-size: 0.7rem; }
+.fuel-list strong { font-size: 1.02rem; color: var(--text); }
+.fuel-list span { color: var(--muted); font-size: 0.95rem; line-height: 1.55; }
+.fuel-note { margin-top: 26px; font-size: 0.88rem; color: var(--muted-2); }
+@media (max-width: 860px) { .fuel-grid { grid-template-columns: 1fr; } }
