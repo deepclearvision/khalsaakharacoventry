@@ -176,77 +176,69 @@
   const musicBtn = document.getElementById('musicToggle');
   if (musicBtn) {
     /* ⚠️ Song settings */
-    const MUSIC_VIDEO_ID = 'VaRipaL6Nfc'; // Bajan Wala Vajan — Hans Raj Hans
-    const MUSIC_START_AT = 30;            // skip the intro speech (seconds)
-    const MUSIC_AUTOPLAY = true;          // start on page load (browsers may block until first interaction)
-    let player = null;
-    let state = -1; // last known YouTube player state
+    const MUSIC_SRC = 'assets/audio/anthem.mp3'; // Bajan Wala Vajan — Hans Raj Hans
+    const MUSIC_START_AT = 30;                   // skip the intro speech (seconds)
+    const MUSIC_AUTOPLAY = true;                 // start on page load where the browser allows
+    let audio = null;
+    let playing = false;
 
     const setUi = () => {
-      const playing = state === 1;
       musicBtn.classList.toggle('is-playing', playing);
       musicBtn.setAttribute('aria-pressed', String(playing));
     };
 
-    const createPlayer = () => {
-      if (player) return;
-      // starts muted so the browser always allows autoplay; unmuted as soon as possible
-      let src = 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID + '?enablejsapi=1&playsinline=1&autoplay=1&mute=1';
-      if (MUSIC_START_AT > 0) src += '&start=' + MUSIC_START_AT;
-      player = document.createElement('iframe');
-      player.setAttribute('src', src);
-      player.setAttribute('allow', 'autoplay; encrypted-media');
-      player.setAttribute('title', 'Khalsa Akhara anthem — Hans Raj Hans');
-      player.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;';
-      document.body.appendChild(player);
+    const createAudio = () => {
+      if (audio) return;
+      audio = new Audio(MUSIC_SRC);
+      audio.preload = 'auto';
+      audio.addEventListener('loadedmetadata', () => {
+        if (MUSIC_START_AT > 0 && audio.currentTime < 1) {
+          audio.currentTime = MUSIC_START_AT;
+        }
+      });
+      audio.addEventListener('play', () => { playing = true; setUi(); });
+      audio.addEventListener('pause', () => { playing = false; setUi(); });
+      audio.addEventListener('ended', () => { playing = false; setUi(); });
     };
 
     const kickStart = () => {
-      // play if not already playing + unmute — the one-two that makes the
-      // anthem audible from a single interaction, or from load where allowed
-      if (player && player.contentWindow) {
-        if (state !== 1) {
-          player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: '' }), '*');
-        }
-        player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: '' }), '*');
+      if (!audio) createAudio();
+      if (audio.muted) audio.muted = false;
+      if (audio.paused) {
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => { /* refused — wait for a gesture */ });
       }
     };
 
     musicBtn.addEventListener('click', () => {
-      if (!player) {
-        createPlayer();
-      }
-      if (state === 1) {
-        player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }), '*');
+      if (!audio) createAudio();
+      if (playing) {
+        audio.pause();
       } else {
         kickStart();
       }
     });
 
-    // Browsers allow muted autoplay everywhere; on the first real
-    // interaction (tap, click, key press) start + unmute the anthem.
+    // First real interaction (tap, click, key) starts the anthem —
+    // this is the reliable path on iPhone.
     ['pointerdown', 'touchstart', 'keydown'].forEach(type =>
       window.addEventListener(type, kickStart, { passive: true })
     );
 
-    window.addEventListener('message', (e) => {
-      if (!player || e.source !== player.contentWindow) return;
-      try {
-        const d = JSON.parse(e.data);
-        if (d.event === 'onStateChange') {
-          state = (d.info && typeof d.info === 'object') ? d.info.playerState : d.info;
-          setUi();
-        }
-      } catch (err) { /* not JSON */ }
-    });
-
     if (MUSIC_AUTOPLAY) {
       window.addEventListener('load', () => {
-        createPlayer();
+        createAudio();
         setUi();
-        // on devices that already trust this site the anthem becomes
-        // audible from the start; elsewhere the first tap kicks it in
-        setTimeout(kickStart, 1500);
+        // Try with sound first; where blocked, retry muted (allowed in
+        // most desktop browsers) and unmute on the first interaction.
+        const p = audio.play();
+        if (p && p.catch) {
+          p.catch(() => {
+            audio.muted = true;
+            const p2 = audio.play();
+            if (p2 && p2.catch) p2.catch(() => {});
+          });
+        }
       });
     }
   }
