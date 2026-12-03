@@ -834,6 +834,7 @@ ul, ol { list-style: none; }
   .marquee { transform: none; }
   .hero-arrows { display: none; }
   .hero-meta { display: none; }
-  .hero__content { padding: 140px 0 100px; }
+  .hero { align-items: flex-start; }
+  .hero__content { padding: 118px 0 40px; }
   .sound-toggle__label { display: none; }
 }
