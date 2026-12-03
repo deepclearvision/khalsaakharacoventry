@@ -138,6 +138,65 @@
     counters.forEach(c => { c.textContent = (c.dataset.prefix || '') + c.dataset.count + (c.dataset.suffix || ''); });
   }
 
+  /* ── Hero slider ──────────────────────────────────────────────────── */
+  const slides = Array.from(document.querySelectorAll('.hero-slide'));
+  const dots = Array.from(document.querySelectorAll('.hero-dot'));
+  const counter = document.getElementById('heroCounter');
+  const prevBtn = document.getElementById('heroPrev');
+  const nextBtn = document.getElementById('heroNext');
+  const SLIDE_MS = 8000;
+
+  if (slides.length) {
+    let current = slides.findIndex(s => s.classList.contains('is-active'));
+    if (current < 0) current = 0;
+    let timer = null;
+
+    const go = (i) => {
+      current = (i + slides.length) % slides.length;
+      slides.forEach((s, n) => s.classList.toggle('is-active', n === current));
+      dots.forEach((d, n) => {
+        d.classList.toggle('is-active', n === current);
+        const fill = d.querySelector('.hero-dot__fill');
+        if (fill) { fill.style.animation = 'none'; void fill.offsetWidth; fill.style.animation = ''; }
+      });
+      if (counter) {
+        counter.innerHTML = String(current + 1).padStart(2, '0') + ' <span>/</span> ' + String(slides.length).padStart(2, '0');
+      }
+      clearInterval(timer);
+      timer = setInterval(() => go(current + 1), SLIDE_MS);
+    };
+
+    dots.forEach((d, n) => d.addEventListener('click', () => go(n)));
+    if (prevBtn) prevBtn.addEventListener('click', () => go(current - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => go(current + 1));
+    go(current);
+  }
+
+  /* ── Music toggle — Patta Patta Singhan Da Vairi (Hans Raj Hans) ─── */
+  const musicBtn = document.getElementById('musicToggle');
+  if (musicBtn) {
+    const MUSIC_VIDEO_ID = 'qxelyFbeLg4';
+    let player = null;
+    let playing = false;
+    musicBtn.addEventListener('click', () => {
+      if (!player) {
+        player = document.createElement('iframe');
+        player.setAttribute('src', 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID + '?enablejsapi=1&autoplay=1&playsinline=1');
+        player.setAttribute('allow', 'autoplay; encrypted-media');
+        player.setAttribute('title', 'Patta Patta Singhan Da Vairi — Hans Raj Hans');
+        player.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+        document.body.appendChild(player);
+        playing = true;
+      } else {
+        const cmd = playing ? 'pauseVideo' : 'playVideo';
+        player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
+        playing = !playing;
+      }
+      musicBtn.classList.toggle('is-playing', playing);
+      musicBtn.setAttribute('aria-pressed', String(playing));
+    });
+  }
+
   /* ── Footer year ──────────────────────────────────────────────────── */
   document.querySelectorAll('[data-year]').forEach(el => {
     el.textContent = new Date().getFullYear();

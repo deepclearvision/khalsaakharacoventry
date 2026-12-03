@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Mukta+Mahee:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=2">
+  <link rel="stylesheet" href="assets/css/style.css?v=3">
 </head>
 <body>
 
@@ -58,6 +58,10 @@
         <a class="social" href="https://www.instagram.com/khalsaakharawrestling/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg></a>
         <a class="social" href="https://www.youtube.com/@CoventryWrestling" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.9C18.2 5 12 5 12 5s-6.2 0-7.8.3A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.9c1.6.3 7.8.3 7.8.3s6.2 0 7.8-.3a2.6 2.6 0 0 0 1.8-1.9A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z"/></svg></a>
       </div>
+      <button class="sound-toggle" id="musicToggle" aria-label="Play or pause the anthem" aria-pressed="false">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="sound-toggle__label">Anthem</span>
+      </button>
       <a href="join.html" class="btn btn--solid btn--sm head-cta">Get in Touch</a>
       <button class="nav-burger" id="navBurger" aria-label="Open menu" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -90,9 +94,16 @@
 
   <main>
 
-    <!-- ══════════ HERO ══════════ -->
+    <!-- ══════════ HERO SLIDER ══════════ -->
     <section class="hero" id="home">
-      <div class="hero__img" style="background-image:url('assets/img/bg-logo.jpg')"></div>
+      <div class="hero-slides" id="heroSlides">
+        <article class="hero-slide is-active" style="background-image:url('assets/img/bg-logo.jpg'); background-position:center 35%"></article>
+        <article class="hero-slide" style="background-image:url('assets/img/gym-1.jpg'); background-position:50% 25%"></article>
+        <article class="hero-slide" style="background-image:url('assets/img/gym-2.jpg'); background-position:50% 25%"></article>
+        <article class="hero-slide" style="background-image:url('assets/img/gym-3.jpg'); background-position:50% 30%"></article>
+        <article class="hero-slide" style="background-image:url('assets/img/gym-4.jpg'); background-position:50% 25%"></article>
+        <article class="hero-slide" style="background-image:url('assets/img/gym-5.jpg'); background-position:50% 25%"></article>
+      </div>
       <div class="hero__shade"></div>
       <div class="hero__content">
         <div class="container">
@@ -110,6 +121,27 @@
           </div>
         </div>
       </div>
+
+      <div class="hero-ui" aria-label="Slides">
+        <div class="hero-counter" id="heroCounter">01 <span>/</span> 06</div>
+        <div class="hero-dots" id="heroDots" role="tablist" aria-label="Choose slide">
+          <button class="hero-dot is-active" data-slide="0" role="tab" aria-label="Slide 1"><span class="hero-dot__fill"></span></button>
+          <button class="hero-dot" data-slide="1" role="tab" aria-label="Slide 2"><span class="hero-dot__fill"></span></button>
+          <button class="hero-dot" data-slide="2" role="tab" aria-label="Slide 3"><span class="hero-dot__fill"></span></button>
+          <button class="hero-dot" data-slide="3" role="tab" aria-label="Slide 4"><span class="hero-dot__fill"></span></button>
+          <button class="hero-dot" data-slide="4" role="tab" aria-label="Slide 5"><span class="hero-dot__fill"></span></button>
+          <button class="hero-dot" data-slide="5" role="tab" aria-label="Slide 6"><span class="hero-dot__fill"></span></button>
+        </div>
+        <div class="hero-arrows">
+          <button class="hero-arrow" id="heroPrev" aria-label="Previous slide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m7-7-7 7 7 7"/></svg>
+          </button>
+          <button class="hero-arrow" id="heroNext" aria-label="Next slide">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+
       <div class="seam" aria-hidden="true">
         <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
           <path d="M0,64 C240,112 480,8 720,40 C960,72 1200,104 1440,48 L1440,120 L0,120 Z" fill="#0a0a0b"></path>
@@ -135,29 +167,22 @@
         </header>
 
         <div class="gallery-grid" aria-label="Photos from inside Khalsa Akhara Gym">
+          <figure class="reveal wide">
+            <img src="assets/img/wall-art.jpg" alt="Wall art inside Khalsa Akhara Gym" loading="lazy">
+            <figcaption>The walls of the akhara</figcaption>
+          </figure>
           <figure class="reveal">
-            <img src="assets/img/gym-1.jpg" alt="Inside Khalsa Akhara Gym Coventry" loading="lazy">
+            <img src="assets/img/gym-6.jpg" alt="Inside the gym" loading="lazy">
           </figure>
-          <figure class="reveal" style="--d:.05s">
-            <img src="assets/img/gym-2.jpg" alt="Training at Khalsa Akhara Gym" loading="lazy">
-          </figure>
-          <figure class="reveal" style="--d:.1s">
-            <img src="assets/img/gym-3.jpg" alt="Members at Khalsa Akhara Gym" loading="lazy">
-          </figure>
-          <figure class="reveal" style="--d:.15s">
-            <img src="assets/img/gym-4.jpg" alt="Khalsa Akhara Gym Coventry" loading="lazy">
-          </figure>
-          <figure class="reveal" style="--d:.2s">
-            <img src="assets/img/gym-5.jpg" alt="Inside the gym" loading="lazy">
-          </figure>
-          <figure class="reveal" style="--d:.25s">
-            <img src="assets/img/gym-6.jpg" alt="The gym floor" loading="lazy">
-          </figure>
-          <figure class="reveal" style="--d:.3s">
+          <figure class="reveal" style="--d:.06s">
             <img src="assets/img/gym-7.jpg" alt="Khalsa Akhara Gym" loading="lazy">
           </figure>
-          <figure class="reveal" style="--d:.35s">
+          <figure class="reveal" style="--d:.12s">
             <img src="assets/img/group.jpg" alt="Members of Khalsa Akhara Gym" loading="lazy">
+          </figure>
+          <figure class="reveal" style="--d:.18s">
+            <img src="assets/img/wall-art-2.jpg" alt="Illustrated walls of the akhara gym" loading="lazy">
+            <figcaption>The illustrated walls</figcaption>
           </figure>
         </div>
       </div>
@@ -464,6 +489,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=2"></script>
+  <script src="assets/js/main.js?v=3"></script>
 </body>
 </html>
