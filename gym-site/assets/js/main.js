@@ -175,30 +175,54 @@
   /* ── Music toggle — anthem ────────────────────────────────────────── */
   const musicBtn = document.getElementById('musicToggle');
   if (musicBtn) {
-    /* ⚠️ Song settings — MUSIC_START_AT skips the intro speech (seconds) */
-    const MUSIC_VIDEO_ID = 'qxelyFbeLg4'; // Patta Patta Singhan Da Vairi — Hans Raj Hans
-    const MUSIC_START_AT = 0;             // set e.g. 70 to start at 1:10
+    /* ⚠️ Song settings */
+    const MUSIC_VIDEO_ID = 'VaRipaL6Nfc'; // Bajan Wala Vajan — Hans Raj Hans
+    const MUSIC_START_AT = 30;            // skip the intro speech (seconds)
+    const MUSIC_AUTOPLAY = true;          // start on page load (browsers may block until first interaction)
     let player = null;
-    let playing = false;
-    musicBtn.addEventListener('click', () => {
-      if (!player) {
-        let src = 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID + '?enablejsapi=1&autoplay=1&playsinline=1';
-        if (MUSIC_START_AT > 0) src += '&start=' + MUSIC_START_AT;
-        player = document.createElement('iframe');
-        player.setAttribute('src', src);
-        player.setAttribute('allow', 'autoplay; encrypted-media');
-        player.setAttribute('title', 'Khalsa Akhara anthem — Hans Raj Hans');
-        player.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;';
-        document.body.appendChild(player);
-        playing = true;
-      } else {
-        const cmd = playing ? 'pauseVideo' : 'playVideo';
-        player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
-        playing = !playing;
-      }
+    let state = -1; // last known YouTube player state
+
+    const setUi = () => {
+      const playing = state === 1;
       musicBtn.classList.toggle('is-playing', playing);
       musicBtn.setAttribute('aria-pressed', String(playing));
+    };
+
+    const createPlayer = () => {
+      if (player) return;
+      let src = 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID + '?enablejsapi=1&playsinline=1&autoplay=1';
+      if (MUSIC_START_AT > 0) src += '&start=' + MUSIC_START_AT;
+      player = document.createElement('iframe');
+      player.setAttribute('src', src);
+      player.setAttribute('allow', 'autoplay; encrypted-media');
+      player.setAttribute('title', 'Khalsa Akhara anthem — Hans Raj Hans');
+      player.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+      document.body.appendChild(player);
+    };
+
+    musicBtn.addEventListener('click', () => {
+      if (!player) {
+        createPlayer();
+      } else {
+        const cmd = state === 1 ? 'pauseVideo' : 'playVideo';
+        player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
+      }
     });
+
+    window.addEventListener('message', (e) => {
+      if (!player || e.source !== player.contentWindow) return;
+      try {
+        const d = JSON.parse(e.data);
+        if (d.event === 'onStateChange') {
+          state = (d.info && typeof d.info === 'object') ? d.info.playerState : d.info;
+          setUi();
+        }
+      } catch (err) { /* not JSON */ }
+    });
+
+    if (MUSIC_AUTOPLAY) {
+      window.addEventListener('load', () => { createPlayer(); setUi(); });
+    }
   }
 
   /* ── Footer year ──────────────────────────────────────────────────── */
