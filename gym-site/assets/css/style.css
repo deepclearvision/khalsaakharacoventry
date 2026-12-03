@@ -762,6 +762,30 @@ ul, ol { list-style: none; }
   font-size: 0.78rem; color: var(--muted);
 }
 
+/* ── Wall-art background band ──────────────────────────────────────── */
+.art-band {
+  position: relative;
+  background-image: url('../img/wall-art.jpg');
+  background-size: cover;
+  background-position: center 45%;
+  background-attachment: fixed;
+}
+.art-band::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 11, 0.9) 0%, rgba(10, 10, 11, 0.58) 45%, rgba(10, 10, 11, 0.92) 100%);
+}
+.art-band__inner { position: relative; padding: clamp(100px, 13vw, 170px) 0; text-align: center; }
+.art-band .punjabi { font-size: 1.5rem; color: var(--gold); }
+.art-band__title {
+  margin-top: 10px;
+  font-family: var(--font-display); font-weight: 400;
+  font-size: clamp(1.9rem, 4.4vw, 3.3rem);
+  letter-spacing: 0.03em; text-transform: uppercase; line-height: 1.05;
+  text-shadow: 0 6px 34px rgba(0, 0, 0, 0.6);
+}
+.art-band p { margin: 14px auto 0; max-width: 520px; color: var(--muted); }
+@media (max-width: 860px) { .art-band { background-attachment: scroll; } }
+
 /* ── Reveal animation ──────────────────────────────────────────────── */
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out); transition-delay: var(--d, 0s); }
 .reveal.is-visible { opacity: 1; transform: none; }

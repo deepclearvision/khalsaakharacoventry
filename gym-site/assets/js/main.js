@@ -172,18 +172,22 @@
     go(current);
   }
 
-  /* ── Music toggle — Patta Patta Singhan Da Vairi (Hans Raj Hans) ─── */
+  /* ── Music toggle — anthem ────────────────────────────────────────── */
   const musicBtn = document.getElementById('musicToggle');
   if (musicBtn) {
-    const MUSIC_VIDEO_ID = 'qxelyFbeLg4';
+    /* ⚠️ Song settings — MUSIC_START_AT skips the intro speech (seconds) */
+    const MUSIC_VIDEO_ID = 'qxelyFbeLg4'; // Patta Patta Singhan Da Vairi — Hans Raj Hans
+    const MUSIC_START_AT = 0;             // set e.g. 70 to start at 1:10
     let player = null;
     let playing = false;
     musicBtn.addEventListener('click', () => {
       if (!player) {
+        let src = 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID + '?enablejsapi=1&autoplay=1&playsinline=1';
+        if (MUSIC_START_AT > 0) src += '&start=' + MUSIC_START_AT;
         player = document.createElement('iframe');
-        player.setAttribute('src', 'https://www.youtube.com/embed/' + MUSIC_VIDEO_ID + '?enablejsapi=1&autoplay=1&playsinline=1');
+        player.setAttribute('src', src);
         player.setAttribute('allow', 'autoplay; encrypted-media');
-        player.setAttribute('title', 'Patta Patta Singhan Da Vairi — Hans Raj Hans');
+        player.setAttribute('title', 'Khalsa Akhara anthem — Hans Raj Hans');
         player.style.cssText = 'position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;';
         document.body.appendChild(player);
         playing = true;
