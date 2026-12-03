@@ -201,8 +201,13 @@
       document.body.appendChild(player);
     };
 
-    const tryUnmute = () => {
+    const kickStart = () => {
+      // play if not already playing + unmute — the one-two that makes the
+      // anthem audible from a single interaction, or from load where allowed
       if (player && player.contentWindow) {
+        if (state !== 1) {
+          player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'playVideo', args: '' }), '*');
+        }
         player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'unMute', args: '' }), '*');
       }
     };
@@ -210,17 +215,18 @@
     musicBtn.addEventListener('click', () => {
       if (!player) {
         createPlayer();
-      } else {
-        const cmd = state === 1 ? 'pauseVideo' : 'playVideo';
-        player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
       }
-      tryUnmute();
+      if (state === 1) {
+        player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }), '*');
+      } else {
+        kickStart();
+      }
     });
 
-    // Browsers allow muted autoplay everywhere; unmute on the first real
-    // interaction (tap, click, key press) so the anthem becomes audible.
+    // Browsers allow muted autoplay everywhere; on the first real
+    // interaction (tap, click, key press) start + unmute the anthem.
     ['pointerdown', 'touchstart', 'keydown'].forEach(type =>
-      window.addEventListener(type, tryUnmute, { passive: true })
+      window.addEventListener(type, kickStart, { passive: true })
     );
 
     window.addEventListener('message', (e) => {
@@ -238,9 +244,9 @@
       window.addEventListener('load', () => {
         createPlayer();
         setUi();
-        // unmute right away too — on devices that already trust this site
-        // (after a few visits) the anthem will be audible from the start
-        setTimeout(tryUnmute, 1500);
+        // on devices that already trust this site the anthem becomes
+        // audible from the start; elsewhere the first tap kicks it in
+        setTimeout(kickStart, 1500);
       });
     }
   }
